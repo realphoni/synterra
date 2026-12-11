@@ -26,7 +26,9 @@ FocusScope {
         if (menuOpen) Qt.callLater(function() { search.forceActiveFocus() })
     }
     Keys.onEscapePressed: closeMenu()
-    Connections { target: synaqua; function onErrorChanged() { Qt.callLater(root.syncRegions) } function onDockSettingsChanged() { Qt.callLater(root.syncRegions) } }
+    Connections { target: synaqua; function onErrorChanged() { Qt.callLater(root.syncRegions) } function onDockSettingsChanged() { Qt.callLater(root.syncRegions) }
+        function onApplicationsChanged() { Qt.callLater(function() { apps.currentIndex = apps.count > 0 ? 0 : -1; apps.positionViewAtBeginning() }) }
+    }
     Component.onCompleted: Qt.callLater(syncRegions)
 
     Image { anchors.fill: parent; visible: synaqua.preview; source: "file:///usr/share/wallpapers/Synterra-aurora/contents/images/3840x2160.png"; fillMode: Image.PreserveAspectCrop }
@@ -60,7 +62,8 @@ FocusScope {
             TextField {
                 id: search; objectName: "appSearch"; Layout.fillWidth: true; Layout.preferredHeight: 44
                 placeholderText: "Search your applications…"; color: root.ink; placeholderTextColor: root.subtle; font.pixelSize: 15; selectByMouse: true
-                Accessible.name: "Search applications"; leftPadding: 15; rightPadding: 15
+                Accessible.name: "Search applications"; leftPadding: 15; rightPadding: search.text.length ? 44 : 15
+                ToolButton { objectName: "clearAppSearch"; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; visible: search.text.length > 0; text: "×"; palette.buttonText: root.ink; Accessible.name: "Clear application search"; onClicked: { search.clear(); search.forceActiveFocus() } }
                 onTextChanged: synaqua.query = text
                 onAccepted: { if (synaqua.applications.length > 0) root.openApp(synaqua.applications[0].desktopId) }
                 background: Rectangle { radius: 12; color: synaqua.dark ? "#c0112236" : "#eaffffff"; border.color: search.activeFocus ? "#76bdf0" : "#7092b5cd" }
@@ -111,7 +114,7 @@ FocusScope {
                 ToolButton { text: "Lock"; palette.buttonText: root.ink; onClicked: { root.closeMenu(); synaqua.lockScreen() } }
                 ToolButton { text: "Power"; palette.buttonText: root.ink; onClicked: { root.closeMenu(); synaqua.openSessionDialog() } }
             }
-            Label { text: "Synterra 2.0 · Build 2020 · Synaqua 0.2"; color: root.subtle; font.pixelSize: 10; Layout.alignment: Qt.AlignHCenter }
+            Label { text: "Synterra 2.0 · Build 2040 · Synaqua 0.3"; color: root.subtle; font.pixelSize: 10; Layout.alignment: Qt.AlignHCenter }
         }
     }
     GlassPane {
@@ -128,7 +131,7 @@ FocusScope {
             id: brand; objectName: "dockBranding"
             x: 18 * root.dockScale; anchors.verticalCenter: parent.verticalCenter; spacing: 3; visible: synaqua.showBranding && leftGroup.x > 236 * root.dockScale
             Text { text: "SYNAQUA"; color: root.ink; font.pixelSize: 10 * root.dockScale; font.weight: Font.DemiBold; font.letterSpacing: 2 }
-            Text { text: "VARISCITE / 2020"; color: root.subtle; font.pixelSize: 8 * root.dockScale; font.letterSpacing: 1 }
+            Text { text: "VARISCITE / 2040"; color: root.subtle; font.pixelSize: 8 * root.dockScale; font.letterSpacing: 1 }
         }
         TaskManager.TasksModel { id: tasks; groupMode: TaskManager.TasksModel.GroupDisabled; filterByVirtualDesktop: false }
         ListView {

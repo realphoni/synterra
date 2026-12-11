@@ -39,7 +39,7 @@ int main(int argc, char **argv) {
         }
         bus.registerObject("/Synaqua", &backend, QDBusConnection::ExportAllSlots);
     }
-    QQuickView view; backend.setView(&view); view.setTitle("Synaqua · Synterra 2.0 Build 2020");
+    QQuickView view; backend.setView(&view); view.setTitle("Synaqua · Synterra 2.0 Build 2040");
     view.setColor(Qt::transparent); view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.rootContext()->setContextProperty("synaqua", &backend);
     if (!windowed) {
@@ -78,6 +78,8 @@ int main(int argc, char **argv) {
         ok = ok && capture("synaqua-desktop.png");
         if (ok) { click(start); ok &= root->property("menuOpen").toBool(); }
         if (ok) { click(search); typeText("terminal"); QTest::qWait(150); ok &= backend.query() == "terminal" && !backend.applications().isEmpty(); }
+        ok = ok && capture("synaqua-search.png");
+        if (ok) { auto clear = root->findChild<QQuickItem *>("clearAppSearch"); if (!clear || !clear->isVisible()) ok = false; else { click(clear); ok &= backend.query().isEmpty() && !backend.applications().isEmpty(); } }
         if (ok) { QTest::keyClick(&view, Qt::Key_A, Qt::ControlModifier); typeText("__synaqua_no_such_app__"); QTest::qWait(150); ok &= backend.applications().isEmpty(); }
         if (ok) { QTest::keyClick(&view, Qt::Key_A, Qt::ControlModifier); QTest::keyClick(&view, Qt::Key_Backspace); QTest::qWait(150); ok &= !backend.applications().isEmpty(); }
         ok = ok && capture("synaqua-start.png");

@@ -1,6 +1,12 @@
-# Synaqua 0.2
+# Synaqua 0.3
 
-Synaqua is Synterra's new desktop shell, first included in Synterra 1.1 Build 1165 (Prism). Its floating glass dock, centered Start button and pinned apps follow the supplied desktop sketch. The two original Prism wallpapers remain unchanged.
+Synaqua is Synterra's desktop shell, first included in Synterra 1.1 Build 1165 (Prism). Its floating glass dock, centered Start button and pinned apps follow the supplied desktop sketch. Synterra 2.0 uses the Variscite wallpaper by default, with Graphite also available.
+
+Build 2040 includes Synaqua 0.3. Application search accepts multiple words in
+any order, matches names/descriptions/keywords, and ranks exact and prefix name
+matches first. Case, extra spaces, accents and compatibility characters are
+normalized. The clear button restores the full application list; changing a
+query resets keyboard selection to the first result.
 
 The current version provides an original C++/Qt Quick dock and application launcher. KWin provides Wayland compositing and window management; Plasma supplies the session, desktop folder view, screen locking and logout dialog. These upstream components keep their own licenses. Synaqua supplies the dock and launcher while these components supply desktop services.
 

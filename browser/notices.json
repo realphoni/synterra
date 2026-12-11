@@ -10,7 +10,7 @@
   {"id":"germany","title":"Germany","type":"information","playful":true,"terms":["germany","deutschland"],"message":"Germany is a good country."},
   {"id":"ace-attorney","title":"Ace Attorney","type":"information","playful":true,"domains":["ace-attorney.com"],"terms":["ace attorney","gyakuten saiban"],"message":"Very good game! Play it.","rareMessage":"when is ace attorney 7 coming out"},
   {"id":"phoni-technology","title":"Phoni Technology","type":"information","playful":true,"terms":["phoni technology"],"message":"Phoni Technology is developing Synterra, PTMusic and more."},
-  {"id":"synterra","title":"Synterra","type":"information","terms":["synterra"],"message":"Your distro, your home. Synterra 2.0 · Variscite · Build 2020.","source":"https://github.com/realphoni/synterra"},
+  {"id":"synterra","title":"Synterra","type":"information","terms":["synterra"],"message":"Your distro, your home. Synterra 2.0 · Variscite · Build 2040.","source":"https://github.com/realphoni/synterra"},
   {"id":"klkl","title":"klkl","type":"information","playful":true,"terms":["klkl"],"message":"Cool dude."},
   {"id":"phoni","title":"Phoni","type":"information","playful":true,"terms":["phoni","phoni1rbx"],"message":"Cool dude."},
   {"id":"steam","title":"Steam","type":"information","playful":true,"domains":["steampowered.com","steamcommunity.com"],"terms":["steam","gaben"],"message":"Give Gaben his 250th yacht already."},

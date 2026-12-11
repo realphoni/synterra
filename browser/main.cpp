@@ -2,6 +2,7 @@
 #include <QCoreApplication>
 #include <QCheckBox>
 #include <QCloseEvent>
+#include <QClipboard>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDesktopServices>
@@ -29,6 +30,7 @@
 #include <QStatusBar>
 #include <QStyle>
 #include <QTabWidget>
+#include <QTabBar>
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
@@ -387,6 +389,39 @@ class Surf final : public QMainWindow {
         delete view;
         if (!tabs->count()) addTab(homeUrl);
     }
+    void duplicateTab(QWebEngineView *view) {
+        if (!view) return;
+        // Copy before switching tabs: navigation updates can change shared UI state.
+        const QUrl url = withoutCredentials(view->url());
+        if (url != homeUrl && !webAddress(url)) return;
+        const int next = tabs->indexOf(view) + 1;
+        auto copy = addTab(url);
+        tabs->tabBar()->moveTab(tabs->indexOf(copy), next);
+        tabs->setCurrentWidget(copy);
+    }
+    void closeOtherTabs(QWebEngineView *keep, bool onlyRight = false) {
+        if (!keep || tabs->indexOf(keep) < 0) return;
+        for (int i = tabs->count() - 1; i >= 0; --i)
+            if (tabs->widget(i) != keep && (!onlyRight || i > tabs->indexOf(keep))) closeTab(i);
+        tabs->setCurrentWidget(keep);
+    }
+    void cycleTab(int step) {
+        if (tabs->count()) { tabs->setCurrentIndex((tabs->currentIndex() + step + tabs->count()) % tabs->count()); current()->setFocus(); }
+    }
+    void tabMenu(const QPoint &point) {
+        const int index = tabs->tabBar()->tabAt(point);
+        if (index < 0) return;
+        QPointer<QWebEngineView> view(qobject_cast<QWebEngineView *>(tabs->widget(index)));
+        QMenu menu(this);
+        menu.addAction("Duplicate tab", this, [this, view] { if (view) duplicateTab(view); })->setEnabled(view->url() == homeUrl || webAddress(view->url()));
+        menu.addAction("Copy link", this, [view] { if (view) QApplication::clipboard()->setText(withoutCredentials(view->url()).toString()); })->setEnabled(webAddress(view->url()));
+        menu.addAction(view->page()->isAudioMuted() ? "Unmute tab" : "Mute tab", this, [view] { if (view) view->page()->setAudioMuted(!view->page()->isAudioMuted()); });
+        menu.addSeparator();
+        menu.addAction("Close tab", this, [this, view] { if (view) closeTab(tabs->indexOf(view)); });
+        menu.addAction("Close other tabs", this, [this, view] { if (view) closeOtherTabs(view); })->setEnabled(tabs->count() > 1);
+        menu.addAction("Close tabs to the right", this, [this, view] { if (view) closeOtherTabs(view, true); })->setEnabled(index < tabs->count() - 1);
+        menu.exec(tabs->tabBar()->mapToGlobal(point));
+    }
     void navigate() {
         QUrl url = destination(address->text());
         if (!url.isValid() || url.isEmpty()) {
@@ -436,6 +471,8 @@ public:
         tabs->setDocumentMode(true);
         tabs->setTabsClosable(true);
         tabs->setMovable(true);
+        tabs->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(tabs->tabBar(), &QWidget::customContextMenuRequested, this, [this](const QPoint &point) { tabMenu(point); });
         auto central = new QWidget(this); auto vertical = new QVBoxLayout(central); vertical->setContentsMargins(0, 0, 0, 0);
         pageProgress->setRange(0, 100); pageProgress->setTextVisible(false); pageProgress->setFixedHeight(3); pageProgress->hide();
         auto noticeLayout = new QHBoxLayout(noticeBar);
@@ -494,6 +531,7 @@ public:
         menu->addAction("Find in page", this, [this] { showFind(); });
         menu->addAction("Browsing history", this, [this] { history(); })->setEnabled(!privateMode);
         menu->addAction("Reopen closed tab", this, [this] { reopen(); });
+        menu->addAction("Duplicate tab (Ctrl+Shift+K)", this, [this] { duplicateTab(current()); });
         menu->addAction("Reset page zoom", this, [this] { current()->setZoomFactor(1); });
         muteAction = menu->addAction("Mute this tab", this, [this](bool muted) { if (current()) current()->page()->setAudioMuted(muted); });
         muteAction->setCheckable(true);
@@ -508,7 +546,7 @@ public:
         menu->addSeparator();
         menu->addAction("Settings", this, [this] { preferences(); })->setEnabled(!privateMode);
         menu->addAction("About Surf", this, [this] {
-            QMessageBox::about(this, "Synterra Surf", QString("<h2>Synterra Surf %1</h2><p>Synterra 2.0 · Build 2020 · Variscite</p><p>Powered by Qt WebEngine. Private windows use an isolated memory profile; downloaded files and saved bookmarks remain on disk.</p><p>Ctrl+L address · Ctrl+T new tab · Ctrl+D bookmark<br>Ctrl+F find · Ctrl+H history · Ctrl+J downloads<br>Ctrl+Shift+T reopen · Ctrl+Shift+N private window<br>Ctrl+Shift+M mute · F12 developer tools<br>Ctrl+W close · Ctrl+R reload · Ctrl++ / Ctrl+- zoom</p>").arg(QStringLiteral(SURF_VERSION)));
+            QMessageBox::about(this, "Synterra Surf", QString("<h2>Synterra Surf %1</h2><p>Synterra 2.0 · Build 2040 · Variscite</p><p>Powered by Qt WebEngine. Private windows use an isolated memory profile; downloaded files and saved bookmarks remain on disk.</p><p>Ctrl+L address · Ctrl+T new tab · Ctrl+D bookmark<br>Ctrl+F find · Ctrl+H history · Ctrl+J downloads<br>Ctrl+Shift+T reopen · Ctrl+Shift+N private window<br>Ctrl+Shift+M mute · F12 developer tools<br>Ctrl+W close · Ctrl+R reload · Ctrl++ / Ctrl+- zoom</p>").arg(QStringLiteral(SURF_VERSION)));
         });
         applyStyle(); GlassAppearance::watch(this, [this] { applyStyle(); });
         zoomLabel->setMinimumWidth(48); statusBar()->addPermanentWidget(zoomLabel);
@@ -525,6 +563,9 @@ public:
         shortcut("Ctrl+H", [this] { history(); });
         shortcut("Ctrl+J", [this] { downloads->show(); downloads->raise(); });
         shortcut("Ctrl+Shift+T", [this] { reopen(); });
+        shortcut("Ctrl+Shift+K", [this] { duplicateTab(current()); });
+        shortcut("Ctrl+PgDown", [this] { cycleTab(1); });
+        shortcut("Ctrl+PgUp", [this] { cycleTab(-1); });
         shortcut("Ctrl+Shift+N", [] { auto window = new Surf(true); window->setAttribute(Qt::WA_DeleteOnClose); window->addTab(homeUrl); window->show(); });
         shortcut("Ctrl+0", [this] { current()->setZoomFactor(1); });
         shortcut("Ctrl+P", [this] { savePdf(); });
@@ -593,6 +634,29 @@ public:
     bool downloadTestPassed() const { return smokeDownloadSaved && activeDownloads == 0; }
     void smokePdf(const QString &path) { smokePdfPath = path; QApplication::setActiveWindow(this); current()->setFocus(); QTest::qWait(150); QTest::keyClick(current(), Qt::Key_P, Qt::ControlModifier); }
     bool pdfTestPassed() const { return smokePdfSaved; }
+    bool smokeTabTools(const QUrl &base) {
+        auto wait = [](auto condition) { for (int i = 0; i < 200; ++i) { if (condition()) return true; QTest::qWait(25); } return condition(); };
+        auto fail = [](const char *message) { std::cerr << "FAIL: tab tools " << message << '\n'; return false; };
+        auto original = current();
+        auto first = addTab(base.resolved(QUrl("/page")));
+        if (!wait([&] { return first->title() == "Surf JavaScript check" && !first->page()->isLoading(); })) return fail("fixture load");
+        const int count = tabs->count();
+        duplicateTab(first); auto copy = current();
+        if (copy == first || copy->page()->profile() != profile || tabs->count() != count + 1 || tabs->indexOf(copy) != tabs->indexOf(first) + 1 ||
+            !wait([&] { return copy->url() == first->url() && !copy->page()->isLoading(); })) return fail("duplicate URL/profile/position");
+        addTab(homeUrl); closeOtherTabs(copy, true);
+        if (tabs->count() != count + 1 || current() != copy) return fail("close right");
+        tabs->setCurrentWidget(first); cycleTab(1); if (current() != copy) return fail("next tab");
+        cycleTab(-1); if (current() != first) return fail("previous tab");
+        tabs->setCurrentIndex(tabs->count() - 1); cycleTab(1); if (tabs->currentIndex() != 0) return fail("tab wrap");
+        closeOtherTabs(original);
+        if (tabs->count() != 1 || current() != original) return fail("close others preserves selected tab");
+        reopen(); auto restored = current();
+        if (!wait([&] { return restored->url() == base.resolved(QUrl("/page")) && !restored->page()->isLoading(); })) return fail("reopen after bulk close");
+        closeTab(tabs->indexOf(restored));
+        std::cout << "PASS: tab duplication, profile/position, close right/others, cycling/wrap and reopening.\n";
+        return true;
+    }
     bool smokeNotices() {
         auto wait = [](auto condition) { for (int i = 0; i < 120; ++i) { if (condition()) return true; QTest::qWait(25); } return condition(); };
         auto fail = [](const char *message) { std::cerr << "FAIL: notice " << message << '\n'; return false; };
@@ -867,6 +931,7 @@ int main(int argc, char **argv) {
                     if (!window.downloadTestPassed()) { std::cerr << "FAIL: local HTTP download/progress completion.\n"; app.exit(1); return; }
                     if (!window.pdfTestPassed()) { std::cerr << "FAIL: Ctrl+P PDF export.\n"; app.exit(1); return; }
                     if (!window.smokeWebsite(QUrl(QString("http://127.0.0.1:%1/").arg(fixture.serverPort())))) { app.exit(1); return; }
+                    if (!window.smokeTabTools(QUrl(QString("http://127.0.0.1:%1/").arg(fixture.serverPort())))) { app.exit(1); return; }
                     if (!window.smokeNotices()) { app.exit(1); return; }
                     const auto path = qEnvironmentVariable("SYNTERRA_SURF_SCREENSHOT");
                     if (!path.isEmpty() && !window.grab().save(path)) { app.exit(1); return; }

@@ -31,6 +31,7 @@ install -Dm755 "$repo/target/updater/synterra-release-update" "$dest/airootfs/us
 install -Dm755 "$repo/scripts/recover-install.sh" "$dest/airootfs/usr/local/libexec/synterra-recover"
 cmake -S "$repo/synaqua" -B "$repo/target/synaqua" -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$repo/target/synaqua" --parallel 2
+ctest --test-dir "$repo/target/synaqua" --output-on-failure
 install -Dm755 "$repo/target/synaqua/synaqua-shell" "$dest/airootfs/usr/local/bin/synaqua-shell"
 install -Dm755 "$repo/target/synaqua/kcm_synaqua_dock.so" "$dest/airootfs/usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_synaqua_dock.so"
 # Keep upstream desktop views, lock-screen and logout components with their
@@ -109,7 +110,7 @@ iso_name="synterra"
 iso_label="SYNTERRA_$(date -u +%Y%m)"
 iso_publisher="Synterra"
 iso_application="Synterra Glass Live Desktop"
-iso_version="2.0.2020"
+iso_version="2.0.2040"
 # Zstandard keeps live-image decompression fast and bounds build CPU usage.
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M' '-processors' '4')

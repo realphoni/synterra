@@ -2,7 +2,38 @@
 
 An Arch-based x86_64 live distribution with Synaqua, the Aero-inspired Synaqua desktop using KWin/Plasma services.
 
-Development release: **Synterra 2.0 (Variscite), Build 2020**, focused on **Synterra Surf 1.2**. Download the [Build 2020 prerelease](https://github.com/realphoni/synterra/releases/tag/v2.0.2020). The 1.1 full release remains available below.
+Development release: **Synterra 2.0 Build 2040 (Variscite)**, with **Surf 1.3** and **Synaqua 0.3**. Download the [Build 2040 prerelease](https://github.com/realphoni/synterra/releases/tag/v2.0.2040).
+
+## New in Build 2040
+
+- **Surf tab tools:** right-click a tab to duplicate it, copy its address, mute it, close other tabs or close tabs to its right. Ctrl+Shift+K duplicates the active tab; Ctrl+PageUp/PageDown cycles tabs with wrapping. Closed web tabs remain available through Reopen closed tab.
+- **Synaqua search:** matches multiple words across app names, descriptions, keywords and desktop IDs. Exact/prefix app-name matches rank first; matching handles case, extra spaces, accents and compatibility characters. A clear button resets the search, and the highlighted result resets as the query changes.
+- **Clearer release updates:** the updater distinguishes an installed version ahead of the latest full release and offers an All releases button for viewing stable and development releases. Prereleases still require an explicit download; installation never starts automatically.
+- **Build 2040 branding:** applications, installer, sign-in and boot artwork identify the new build while retaining the existing Glass modes, Variscite artwork and setup-permission correction.
+
+See [Build 2040 validation and release status](docs/BUILD-STATUS.md). The release also includes `synterra-surf-1.3.0-linux-x86_64.tar.gz` and `SHA256SUMS.surf` for updating only the browser. Close Surf and follow the archive's README on an existing x86_64 Synterra/Arch system.
+
+## Download Synterra 2.0 Build 2040
+
+Download **both** `synterra-2.0.2040-x86_64.iso.part00` and `.part01`, plus `SHA256SUMS` and `SHA256SUMS.parts`, from the [release page](https://github.com/realphoni/synterra/releases/tag/v2.0.2040). The parts must be joined before booting.
+
+Linux:
+
+```bash
+sha256sum -c SHA256SUMS.parts
+cat synterra-2.0.2040-x86_64.iso.part00 synterra-2.0.2040-x86_64.iso.part01 > synterra-2.0.2040-x86_64.iso
+sha256sum -c SHA256SUMS
+```
+
+Windows Command Prompt:
+
+```cmd
+copy /b synterra-2.0.2040-x86_64.iso.part00+synterra-2.0.2040-x86_64.iso.part01 synterra-2.0.2040-x86_64.iso
+```
+
+Check it in PowerShell with `Get-FileHash .\synterra-2.0.2040-x86_64.iso -Algorithm SHA256`. Expected SHA-256: `3ebd593827c0829c1a675ed7fe86edb52166c52f7f8342ed0e3754a6ff6defc2`. Size: **2,580,217,856 bytes**.
+
+This development prerelease passed native application, permission, image-integrity and BIOS/UEFI menu checks. A full desktop boot, installation/first-login and authenticated release upgrade were not rerun. Use a disposable test VM first. The image retains the existing Arch package/kernel base; the stable updater does not install prereleases automatically.
 
 ## New in Build 2020: Surf notices
 
@@ -62,6 +93,8 @@ Use the Menu button for history, settings and private windows. Session restorati
 | --- | --- |
 | Ctrl+L / Ctrl+T / Ctrl+W | Address bar / new tab / close tab |
 | Ctrl+Shift+T / Ctrl+Shift+N | Reopen closed tab / private window |
+| Ctrl+Shift+K | Duplicate tab |
+| Ctrl+PageUp / Ctrl+PageDown | Previous / next tab |
 | Ctrl+F / Escape | Find in page / close find bar or stop loading |
 | Ctrl+H / Ctrl+J / Ctrl+D | History / downloads / bookmarks |
 | Ctrl+R / Alt+Left / Alt+Right | Reload / back / forward |

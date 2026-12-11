@@ -1,4 +1,5 @@
 #include "shell.h"
+#include "appsearch.h"
 #include <QCollator>
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -77,10 +78,14 @@ QVariantMap Synaqua::appMap(const App &app) const {
     return {{"desktopId", app.id}, {"name", app.name}, {"icon", app.icon.isEmpty() ? "application-x-executable" : app.icon}, {"description", app.description}, {"pinned", pinned(app.id)}};
 }
 QVariantList Synaqua::applications() const {
-    QVariantList result; const auto needle = m_query.trimmed();
+    QVariantList result;
+    QList<QPair<int, const App *>> matches;
     for (const auto &app : m_apps) {
-        if (needle.isEmpty() || (app.name + ' ' + app.description + ' ' + app.id + ' ' + app.service->keywords().join(' ')).contains(needle, Qt::CaseInsensitive)) result << appMap(app);
+        const int rank = AppSearch::rank(m_query, app.name, app.description, app.id, app.service->keywords());
+        if (rank >= 0) matches.append({rank, &app});
     }
+    std::stable_sort(matches.begin(), matches.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+    for (const auto &entry : matches) result << appMap(*entry.second);
     return result;
 }
 QVariantList Synaqua::pinSlice(int from, int to) const {

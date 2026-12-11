@@ -61,11 +61,11 @@ class UpdateWindow : public QWidget {
                 const auto tag = releaseData.value("tag_name").toString();
                 // Older releases did not ship an in-place update manifest.
                 if (tag.startsWith('v') && Updates::Version::parse(tag.mid(1).section('.', 0, 1), 1).numbers < system.version.numbers) {
-                    QMetaObject::invokeMethod(this, [this] { finish("You're up to date", "No newer full Synterra release is available."); }); return;
+                    QMetaObject::invokeMethod(this, [this, tag] { finish("No newer full release", QString("The latest full release is %1. Your installed version is ahead of that release. Use All releases to view development builds.").arg(tag)); }); return;
                 }
                 auto next = Updates::resolve(releaseData, system, cancelled);
                 if (!(system.version < next.version)) {
-                    QMetaObject::invokeMethod(this, [this] { finish("You're up to date", "You have the latest full Synterra release."); }); return;
+                    QMetaObject::invokeMethod(this, [this, tag] { finish("No newer full release", QString("The latest full release is %1. Use All releases to view development builds; prereleases are not installed automatically.").arg(tag)); }); return;
                 }
                 QMetaObject::invokeMethod(this, [this, next] {
                     plan = next; release->show(); notes->setPlainText(next.notes);
@@ -104,8 +104,8 @@ public:
         auto hero = new QFrame; hero->setObjectName("hero"); auto heroLayout = new QVBoxLayout(hero); heroLayout->setContentsMargins(22,18,22,18);
         auto title = new QLabel("<h1>Synterra Updates</h1>"); heroLayout->addWidget(title);
         heroLayout->addWidget(new QLabel("Variscite · Your next release, ready when you are.")); layout->addWidget(hero);
-        current = new QLabel("Synterra 2.0 · Build 2020"); layout->addWidget(current);
-        status = new QLabel("Stay in step with Synterra"); status->setObjectName("status"); status->setWordWrap(true); layout->addWidget(status);
+        current = new QLabel("Synterra 2.0 · Build 2040"); current->setTextFormat(Qt::PlainText); layout->addWidget(current);
+        status = new QLabel("Stay in step with Synterra"); status->setTextFormat(Qt::PlainText); status->setObjectName("status"); status->setWordWrap(true); layout->addWidget(status);
         detail = new QLabel("Checks full releases on GitHub, downloads newer updates and asks before installing."); detail->setWordWrap(true); detail->setTextFormat(Qt::PlainText); layout->addWidget(detail);
         progress = new QProgressBar; progress->hide(); layout->addWidget(progress);
         notes = new QTextEdit; notes->setReadOnly(true); notes->setPlaceholderText("Release notes will appear here."); notes->setMinimumHeight(150); layout->addWidget(notes,1);
@@ -113,6 +113,8 @@ public:
         release = new QPushButton("Release page"); release->hide(); later = new QPushButton("Later"); later->hide(); install = new QPushButton("Update now"); install->hide();
         for (auto button : {check,cancelButton,release,later,install}) actions->addWidget(button); layout->addLayout(actions);
         auto note = new QLabel("Checks and downloads run without administrator access. Installing uses the normal Arch package manager."); note->setWordWrap(true); layout->addWidget(note);
+        auto allReleases = new QPushButton("All releases · stable and development"); layout->addWidget(allReleases);
+        connect(allReleases, &QPushButton::clicked, this, [] { QDesktopServices::openUrl(QUrl("https://github.com/realphoni/synterra/releases")); });
         connect(check,&QPushButton::clicked,this,[this]{start();}); connect(cancelButton,&QPushButton::clicked,this,[this]{cancelled=true;cancelButton->setEnabled(false);});
         connect(install,&QPushButton::clicked,this,[this]{ask();}); connect(later,&QPushButton::clicked,this,[this]{detail->setText("Saved for later. Choose Update now whenever you're ready.");});
         connect(release,&QPushButton::clicked,this,[this]{QDesktopServices::openUrl(plan.page);});
