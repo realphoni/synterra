@@ -34,4 +34,7 @@ QByteArray hashFile(const QString &, std::atomic_bool &);
 QStringList inspectPackage(const QString &, const Plan &);
 bool managedPath(const QString &);
 QString packageVersion(const Plan &);
+QString packageName(const Plan &);
+QString releaseTag(const Version &);
+QString versionLabel(const Version &);
 }

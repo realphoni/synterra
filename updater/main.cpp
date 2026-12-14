@@ -39,7 +39,7 @@ class UpdateWindow : public QWidget {
     void ask() {
         if (!ready || system.live || busy || preview) return;
         QMessageBox box(QMessageBox::Question, "Update Synterra?",
-            QString("Synterra %1 Build %2 has been downloaded and verified.\n\nUpdate now? Your files, bookmarks and desktop preferences are retained. The update terminal will ask for your administrator password and show the package changes. Close your other applications first.").arg(plan.version.text).arg(plan.version.build), QMessageBox::NoButton, this);
+            QString("%1 has been downloaded and verified.\n\nUpdate now? Your files, bookmarks and desktop preferences are retained. The update terminal will ask for your administrator password and show the package changes. Close your other applications first.").arg(Updates::versionLabel(plan.version)), QMessageBox::NoButton, this);
         auto now = box.addButton("Update now", QMessageBox::AcceptRole); auto postpone = box.addButton("Later", QMessageBox::RejectRole); box.setDefaultButton(postpone); box.exec();
         if (box.clickedButton() == now) {
             if (!QProcess::startDetached("/usr/bin/konsole", {"--hold", "-e", "/usr/bin/sudo", "/usr/local/libexec/synterra-release-update", "--apply", plan.tag, cached}))
@@ -51,7 +51,7 @@ class UpdateWindow : public QWidget {
         if (busy || preview) return;
         try { system = Updates::installedSystem(); }
         catch (const std::exception &error) { finish("Updates unavailable", QString::fromUtf8(error.what())); return; }
-        current->setText(QString("Installed · Synterra %1 · Build %2").arg(system.version.text).arg(system.version.build));
+        current->setText("Installed · " + Updates::versionLabel(system.version));
         busy = true; ready = false; cancelled = false; install->hide(); later->hide(); release->hide(); notes->clear();
         check->setEnabled(false); cancelButton->setEnabled(true); cancelButton->show(); progress->show(); progress->setRange(0, 0);
         status->setText("Checking for a new release…"); detail->setText("Connecting to Synterra's GitHub releases.");
@@ -69,7 +69,7 @@ class UpdateWindow : public QWidget {
                 }
                 QMetaObject::invokeMethod(this, [this, next] {
                     plan = next; release->show(); notes->setPlainText(next.notes);
-                    status->setText(QString("Synterra %1 · Build %2").arg(next.version.text).arg(next.version.build));
+                    status->setText(Updates::versionLabel(next.version));
                     detail->setText(system.live ? "A newer release is available. Install Synterra first to use release upgrades." : "Downloading your update. You'll be asked before anything is installed.");
                 });
                 if (system.live) { QMetaObject::invokeMethod(this, [this] { finish("New release available", "Release upgrades are available after installing Synterra. Open the release page for the live ISO."); }); return; }
@@ -104,7 +104,7 @@ public:
         auto hero = new QFrame; hero->setObjectName("hero"); auto heroLayout = new QVBoxLayout(hero); heroLayout->setContentsMargins(22,18,22,18);
         auto title = new QLabel("<h1>Synterra Updates</h1>"); heroLayout->addWidget(title);
         heroLayout->addWidget(new QLabel("Variscite · Your next release, ready when you are.")); layout->addWidget(hero);
-        current = new QLabel("Synterra 2.0 · Build 2040"); current->setTextFormat(Qt::PlainText); layout->addWidget(current);
+        current = new QLabel("Synterra 2.0"); current->setTextFormat(Qt::PlainText); layout->addWidget(current);
         status = new QLabel("Stay in step with Synterra"); status->setTextFormat(Qt::PlainText); status->setObjectName("status"); status->setWordWrap(true); layout->addWidget(status);
         detail = new QLabel("Checks full releases on GitHub, downloads newer updates and asks before installing."); detail->setWordWrap(true); detail->setTextFormat(Qt::PlainText); layout->addWidget(detail);
         progress = new QProgressBar; progress->hide(); layout->addWidget(progress);

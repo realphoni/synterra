@@ -1,5 +1,30 @@
 # Synterra Updates
 
+## Synterra 2.0 final releases
+
+Final Synterra 2.0 uses the title **Synterra 2.0 (Variscite)**, tag `v2.0.0`,
+`VERSION_ID=2.0`, and no `BUILD_ID`. The updater sorts a final version after all
+development builds of that same major.minor version. Final manifests use schema
+2, `channel: "stable"`, and omit `build`. Schema 1 numbered releases remain
+supported, with the same full-release and asset verification requirements.
+
+The final desktop package is `synterra-release-2.0-1-x86_64.pkg.tar.zst`. Its
+package metadata uses epoch 1 (`1:2.0-1`) so pacman recognizes the numbering
+change as newer than `2.0.2040-1`. Future final packages retain epoch 1.
+See Arch's [version comparison documentation](https://man.archlinux.org/man/vercmp.8).
+
+**Earlier development updaters need a one-time compatibility update.** Download
+`synterra-updater-2.0-linux-x86_64.tar.gz` and `SHA256SUMS.updater` from the final
+release. Verify with `sha256sum -c SHA256SUMS.updater`, extract, close Updates,
+and follow the included README. The archive installs only the updater and its
+verification helper; it does not change your OS version. Then open Synterra
+Updates to download and approve the final desktop update. Until the final is
+published, the compatibility updater still shows the existing latest full release.
+
+Generate the compatibility archive after compiling with
+`bash scripts/package-updater.sh /path/to/output`. A clean final ISO already
+includes the new updater and needs no compatibility archive.
+
 Synterra 2.0 (Variscite), Build 2010 introduces a native desktop release updater. Open **Synterra Updates** from Start or its card in Synterra Hub. It checks on opening; **Check for updates** repeats the check.
 
 The app uses the public [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) for `realphoni/synterra`. Only published full releases are accepted. Version and build numbers are compared numerically, so older releases and reinstalling the same build do not trigger a download. This is separate from updating Arch packages.

@@ -27,7 +27,7 @@ read -r digest image < "$repo/out/SHA256SUMS"
 cp -uv "$repo/out/$image" "$repo/out/SHA256SUMS" "$destination/"
 release_version=$(sed -n 's/^VERSION_ID=//p' "$repo/profile/airootfs/usr/share/synterra/os-release" | tr -d '"')
 release_build=$(sed -n 's/^BUILD_ID=//p' "$repo/profile/airootfs/usr/share/synterra/os-release")
-cp -uv "$repo/out/synterra-release-$release_version.$release_build-1-x86_64.pkg.tar.zst" \
+cp -uv "$repo/out/synterra-release-$release_version${release_build:+.$release_build}-1-x86_64.pkg.tar.zst" \
     "$repo/out/synterra-update.json" "$repo/out/SHA256SUMS.update" "$destination/"
 find "$repo/out" -maxdepth 1 -type f -name '*.log' -exec cp -uv {} "$destination/" \;
 echo "Synterra ISO copied to $destination"

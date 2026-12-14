@@ -11,7 +11,9 @@ qt_add_resources(synterra-hub hub_resources PREFIX /hub
     BASE ../profile/airootfs/usr/share/icons/hicolor/scalable/apps
     FILES ../profile/airootfs/usr/share/icons/hicolor/scalable/apps/synterra.svg)
 target_link_libraries(synterra-hub PRIVATE Qt6::Widgets Qt6::Test)
-install(TARGETS synterra-hub RUNTIME DESTINATION bin)
+qt_add_executable(synterra-setup setup.cpp)
+target_link_libraries(synterra-setup PRIVATE Qt6::Widgets Qt6::Test)
+install(TARGETS synterra-hub synterra-setup RUNTIME DESTINATION bin)
 add_executable(synterra-theme-preview tests/theme-preview.cpp)
 target_link_libraries(synterra-theme-preview PRIVATE Qt6::Widgets Qt6::Test)
 add_executable(synterra-greeter-preview tests/greeter-preview.cpp)

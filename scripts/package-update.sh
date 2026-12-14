@@ -6,7 +6,11 @@ destination=${2:?Output directory required}
 [[ -f $payload/usr/share/synterra/os-release && -x $payload/usr/local/bin/synterra-updates ]] || { echo 'Complete installed-system payload required.' >&2; exit 1; }
 version=$(sed -n 's/^VERSION_ID=//p' "$payload/usr/share/synterra/os-release" | tr -d '"')
 build=$(sed -n 's/^BUILD_ID=//p' "$payload/usr/share/synterra/os-release")
-[[ $version =~ ^[0-9]+\.[0-9]+$ && $build =~ ^[0-9]+$ ]] || { echo 'Invalid release version.' >&2; exit 1; }
+[[ $version =~ ^[0-9]+\.[0-9]+$ && ( -z $build || $build =~ ^[1-9][0-9]*$ ) ]] || { echo 'Invalid release version.' >&2; exit 1; }
+package_version=$version
+epoch=1
+tag="v$version.0"
+if [[ -n $build ]]; then package_version="$version.$build"; epoch=0; tag="v$package_version"; fi
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/payload" "$stage/home" "$destination"
@@ -19,7 +23,8 @@ bash "$repo/scripts/normalize-payload.sh" "$stage/payload"
 find "$stage/payload" -depth -mindepth 1 -type d -empty -delete
 cat > "$stage/PKGBUILD" <<PKG
 pkgname=synterra-release
-pkgver=$version.$build
+pkgver=$package_version
+epoch=$epoch
 pkgrel=1
 pkgdesc='Synterra desktop and distribution release files'
 arch=('x86_64')
@@ -35,8 +40,12 @@ if (( EUID == 0 )); then
 else
     (cd "$stage" && makepkg --nodeps --nocheck --nosign --noconfirm)
 fi
-package="synterra-release-$version.$build-1-x86_64.pkg.tar.zst"
-install -m644 "$stage/$package" "$destination/$package"
-"$repo/target/updater/synterra-update-manifest" "$destination/$package" "$destination/synterra-update.json" "$version" "$build"
+package="synterra-release-$package_version-1-x86_64.pkg.tar.zst"
+# makepkg includes the epoch in its filename. Release asset names omit the
+# colon so they can be downloaded and stored on Windows filesystems too.
+built=("$stage"/synterra-release-*.pkg.tar.zst)
+(( ${#built[@]} == 1 )) && [[ -f ${built[0]} ]] || { echo 'Expected one release package.' >&2; exit 1; }
+install -m644 "${built[0]}" "$destination/$package"
+"$repo/target/updater/synterra-update-manifest" "$destination/$package" "$destination/synterra-update.json" "$version" "${build:-0}"
 (cd "$destination" && sha256sum "$package" synterra-update.json > SHA256SUMS.update)
-echo "Prepared $package and synterra-update.json; attach both to v$version.$build."
+echo "Prepared $package and synterra-update.json; attach both to $tag."

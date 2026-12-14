@@ -21,7 +21,9 @@ ctest --test-dir "$repo/target/surf" --output-on-failure
 install -Dm755 "$repo/target/surf/synterra-surf" "$dest/airootfs/usr/local/bin/synterra-surf"
 cmake -S "$repo/desktop" -B "$repo/target/hub" -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$repo/target/hub" --parallel 2
+QT_QPA_PLATFORM=offscreen "$repo/target/hub/synterra-setup" --self-test
 install -Dm755 "$repo/target/hub/synterra-hub" "$dest/airootfs/usr/local/bin/synterra-hub"
+install -Dm755 "$repo/target/hub/synterra-setup" "$dest/airootfs/usr/local/bin/synterra-setup"
 install -Dm755 "$repo/target/hub/styles/libSynterraGlass.so" "$dest/airootfs/usr/lib/qt6/plugins/styles/libSynterraGlass.so"
 cmake -S "$repo/updater" -B "$repo/target/updater" -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$repo/target/updater" --parallel 2
@@ -110,7 +112,7 @@ iso_name="synterra"
 iso_label="SYNTERRA_$(date -u +%Y%m)"
 iso_publisher="Synterra"
 iso_application="Synterra Glass Live Desktop"
-iso_version="2.0.2040"
+iso_version="2.0"
 # Zstandard keeps live-image decompression fast and bounds build CPU usage.
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M' '-processors' '4')
@@ -126,6 +128,7 @@ file_permissions+=(
   ["/usr/local/libexec/synterra-tools"]="0:0:755"
   ["/usr/local/bin/synterra-surf"]="0:0:755"
   ["/usr/local/bin/synterra-hub"]="0:0:755"
+  ["/usr/local/bin/synterra-setup"]="0:0:755"
   ["/usr/local/bin/synterra-updates"]="0:0:755"
   ["/usr/local/libexec/synterra-release-update"]="0:0:755"
   ["/usr/share/synterra/install-overlay/usr/local/bin/synterra-updates"]="0:0:755"
@@ -187,6 +190,9 @@ rm -f "$system/dbus-org.freedesktop.network1.service" \
     "$system/network-online.target.wants/systemd-networkd-wait-online.service"
 ln -sfn /dev/null "$system/systemd-networkd.service"
 ln -sfn /dev/null "$system/systemd-networkd.socket"
+# The live desktop must start offline. Keep timesyncd enabled, but do not
+# hold sysinit indefinitely waiting for an NTP reply before NetworkManager starts.
+ln -sfn /dev/null "$system/systemd-time-wait-sync.service"
 ln -sfn /usr/lib/systemd/system/NetworkManager.service "$system/multi-user.target.wants/NetworkManager.service"
 ln -sfn /usr/lib/systemd/system/bluetooth.service "$system/multi-user.target.wants/bluetooth.service"
 ln -sfn /usr/lib/systemd/system/vmtoolsd.service "$system/multi-user.target.wants/vmtoolsd.service"

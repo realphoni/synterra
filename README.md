@@ -1,39 +1,42 @@
 # Synterra
 
-An Arch-based x86_64 live distribution with Synaqua, the Aero-inspired Synaqua desktop using KWin/Plasma services.
+An Arch-based x86_64 live distribution with Synaqua, an Aero-inspired desktop using KWin/Plasma services.
 
-Development release: **Synterra 2.0 Build 2040 (Variscite)**, with **Surf 1.3** and **Synaqua 0.3**. Download the [Build 2040 prerelease](https://github.com/realphoni/synterra/releases/tag/v2.0.2040).
+**Synterra 2.0 (Variscite)** is the final 2.0 version, without a build number. It includes Surf 1.3, Synaqua 0.3, Light and Dark Glass, the Variscite wallpaper and a native Synterra Setup app.
 
-## New in Build 2040
+## Synterra 2.0
 
-- **Surf tab tools:** right-click a tab to duplicate it, copy its address, mute it, close other tabs or close tabs to its right. Ctrl+Shift+K duplicates the active tab; Ctrl+PageUp/PageDown cycles tabs with wrapping. Closed web tabs remain available through Reopen closed tab.
-- **Synaqua search:** matches multiple words across app names, descriptions, keywords and desktop IDs. Exact/prefix app-name matches rank first; matching handles case, extra spaces, accents and compatibility characters. A clear button resets the search, and the highlighted result resets as the query changes.
-- **Clearer release updates:** the updater distinguishes an installed version ahead of the latest full release and offers an All releases button for viewing stable and development releases. Prereleases still require an explicit download; installation never starts automatically.
-- **Build 2040 branding:** applications, installer, sign-in and boot artwork identify the new build while retaining the existing Glass modes, Variscite artwork and setup-permission correction.
+- **Synterra Setup:** a native installer frontend with live-environment checks, a local-account explanation, review acknowledgement and separate install/repair entry points. Archinstall remains the disk and account backend; Synterra applies its desktop afterwards. See the [Setup guide](docs/SETUP.md).
+- **Final-release updates:** recognizes final versions without build numbers and sorts final 2.0 after its development builds. Downloads are verified and installation requires your choice and administrator authentication.
+- **Surf:** tab duplication, copy-link and mute tools, bulk tab closing, keyboard cycling, site notices, private windows and retained profiles.
+- **Synaqua:** ranked multiword application search, search clearing and configurable dock size, width, spacing and visibility.
+- **Consistent identity:** desktop, installer, sign-in, browser and boot screens identify Synterra 2.0 and Variscite without a development build number.
 
-See [Build 2040 validation and release status](docs/BUILD-STATUS.md). The release also includes `synterra-surf-1.3.0-linux-x86_64.tar.gz` and `SHA256SUMS.surf` for updating only the browser. Close Surf and follow the archive's README on an existing x86_64 Synterra/Arch system.
+PT Accounts integration is planned separately. Setup currently uses a local Linux administrator; no PT sign-in is implemented in this release.
 
-## Download Synterra 2.0 Build 2040
+## Downloads
 
-Download **both** `synterra-2.0.2040-x86_64.iso.part00` and `.part01`, plus `SHA256SUMS` and `SHA256SUMS.parts`, from the [release page](https://github.com/realphoni/synterra/releases/tag/v2.0.2040). The parts must be joined before booting.
-
-Linux:
+The final ISO is `synterra-2.0-x86_64.iso`. See [release status and validation](docs/BUILD-STATUS.md) for its checksum and current publication status. For split downloads, get both `.iso.part00` and `.iso.part01` with `SHA256SUMS` and `SHA256SUMS.parts`, then join them:
 
 ```bash
 sha256sum -c SHA256SUMS.parts
-cat synterra-2.0.2040-x86_64.iso.part00 synterra-2.0.2040-x86_64.iso.part01 > synterra-2.0.2040-x86_64.iso
+cat synterra-2.0-x86_64.iso.part00 synterra-2.0-x86_64.iso.part01 > synterra-2.0-x86_64.iso
 sha256sum -c SHA256SUMS
 ```
 
 Windows Command Prompt:
 
 ```cmd
-copy /b synterra-2.0.2040-x86_64.iso.part00+synterra-2.0.2040-x86_64.iso.part01 synterra-2.0.2040-x86_64.iso
+copy /b synterra-2.0-x86_64.iso.part00+synterra-2.0-x86_64.iso.part01 synterra-2.0-x86_64.iso
 ```
 
-Check it in PowerShell with `Get-FileHash .\synterra-2.0.2040-x86_64.iso -Algorithm SHA256`. Expected SHA-256: `3ebd593827c0829c1a675ed7fe86edb52166c52f7f8342ed0e3754a6ff6defc2`. Size: **2,580,217,856 bytes**.
+Check the joined file in PowerShell with `Get-FileHash .\synterra-2.0-x86_64.iso -Algorithm SHA256`.
 
-This development prerelease passed native application, permission, image-integrity and BIOS/UEFI menu checks. A full desktop boot, installation/first-login and authenticated release upgrade were not rerun. Use a disposable test VM first. The image retains the existing Arch package/kernel base; the stable updater does not install prereleases automatically.
+**Upgrading a numbered development version?** Its earlier updater needs the compatibility archive `synterra-updater-2.0-linux-x86_64.tar.gz` first. Follow its README and verify `SHA256SUMS.updater`, then open Synterra Updates normally. See the [update and migration guide](docs/UPDATES.md). A fresh final ISO already includes the compatible updater.
+
+The image retains the existing Arch package/kernel base. Use the normal full Arch package update after installation. Review the [validation limits](docs/BUILD-STATUS.md) before installing on a primary machine.
+
+Earlier development releases remain available in [GitHub Releases](https://github.com/realphoni/synterra/releases); [Build 2040 validation](docs/BUILD-STATUS-2040.md) is archived.
 
 ## New in Build 2020: Surf notices
 
@@ -190,11 +193,11 @@ Boot the generated ISO in a separate test VM (Other Linux 6.x 64-bit, UEFI, 3D a
 5. Verify the Synterra GRUB splash on UEFI. Reboot and test the Syslinux fallback on BIOS.
 6. Switch Light Glass → Dark Glass → Light Glass in Hub. Verify panels, frames and application colors change while your wallpaper and layout stay intact.
 
-The live account has no password; root administration is available through sudo. SSH is not enabled. The Rust installer wraps Archinstall and applies Synterra's desktop to the installed system. It uses a terminal wizard rather than a graphical partition editor. Release signing remains future work.
+The live account has no password; root administration is available through sudo. SSH is not enabled. Synterra Setup provides the native graphical entry point; its Rust backend uses Archinstall for disk and account configuration and applies Synterra's desktop afterwards. Release signing remains future work.
 
 ## Install Synterra
 
-Open **Install Synterra** from the desktop or application menu. The Rust launcher starts Archinstall's guided terminal interface with KDE Plasma, Synterra's packages and NetworkManager selected. Connect to the internet first; installation downloads packages from Arch mirrors.
+Open **Install Synterra** from the desktop or application menu. Synterra Setup checks prerequisites and review acknowledgement, then opens the guided installation terminal with KDE Plasma, Synterra's packages and NetworkManager selected. Connect to the internet first; installation downloads packages from Arch mirrors.
 
 Choose the target disk, partition layout, timezone, bootloader and a regular administrator account with a password. GRUB is selected by default; retain it for the Synterra splash. Other bootloaders do not display the GRUB theme. Review the disk summary before confirming: formatting erases existing data. Keep the KDE profile and Synterra package list selected.
 

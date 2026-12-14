@@ -96,7 +96,7 @@ dependencies = [
 
 [[package]]
 name = "synterra-tools"
-version = "2.0.2040"
+version = "2.0.0"
 dependencies = [
  "roxmltree",
  "serde_json",

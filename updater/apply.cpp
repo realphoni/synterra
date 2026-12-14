@@ -67,7 +67,7 @@ int main(int argc, char **argv) {
             require(owner.exitCode() != 0 || package == "synterra-release", "An update file belongs to another package. No package files were overwritten.");
             if (owner.exitCode() != 0) overwrite << "--overwrite" << file;
         }
-        std::cout << "\nVerified Synterra " << plan.version.text.toStdString() << " Build " << plan.version.build
+        std::cout << "\nVerified " << Updates::versionLabel(plan.version).toStdString()
                   << ".\nYour files and personal desktop settings are retained.\nReview both package transactions below; decline either prompt to stop.\n\n" << std::flush;
         require(command("/usr/bin/pacman", {"-Syu"}) == 0, "The Arch package transaction did not complete. The Synterra release package was not installed.");
         QStringList args{"-U"}; args << overwrite << destination;

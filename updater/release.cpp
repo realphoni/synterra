@@ -24,10 +24,15 @@ namespace Updates {
 static void require(bool ok, const QString &message) { if (!ok) throw std::runtime_error(message.toStdString()); }
 Version Version::parse(const QString &text, int build) {
     auto match = QRegularExpression("^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?:\\.(0|[1-9][0-9]{0,5}))?$").match(text);
-    require(match.hasMatch() && build > 0, "Invalid Synterra version or build.");
+    require(match.hasMatch() && build >= 0, "Invalid Synterra version or build.");
     return {{{match.captured(1).toInt(), match.captured(2).toInt(), match.captured(3).toInt()}}, build, text};
 }
-bool Version::operator<(const Version &other) const { return numbers != other.numbers ? numbers < other.numbers : build < other.build; }
+bool Version::operator<(const Version &other) const {
+    if (numbers != other.numbers) return numbers < other.numbers;
+    // A final release (no build) follows every development build of that version.
+    if (build == 0 || other.build == 0) return build != 0 && other.build == 0;
+    return build < other.build;
+}
 System installedSystem() {
     QFile file("/etc/os-release"); require(file.open(QIODevice::ReadOnly), "Cannot read the installed system version.");
     QMap<QString, QString> fields;
@@ -38,7 +43,10 @@ System installedSystem() {
         fields[QString::fromUtf8(line.left(eq))] = value;
     }
     require(fields.value("ID") == "synterra", "Release upgrades are available on installed Synterra systems.");
-    return {Version::parse(fields.value("VERSION_ID"), fields.value("BUILD_ID").toInt()), QDir("/run/archiso").exists()};
+    bool validBuild = true;
+    const int build = fields.contains("BUILD_ID") ? fields.value("BUILD_ID").toInt(&validBuild) : 0;
+    require(validBuild && (!fields.contains("BUILD_ID") || build > 0), "Invalid installed build metadata.");
+    return {Version::parse(fields.value("VERSION_ID"), build), QDir("/run/archiso").exists()};
 }
 QJsonObject parseObject(const QByteArray &data) {
     QJsonParseError error; auto doc = QJsonDocument::fromJson(data, &error);
@@ -63,18 +71,25 @@ Asset asset(const QJsonObject &release, const QString &tag, const QString &name)
     require(result.url.host() == "github.com" && result.url.path() == path && result.url.query().isEmpty() && result.url.fragment().isEmpty() && allowedUrl(result.url), "Unexpected release download address.");
     return result;
 }
-QString packageVersion(const Plan &plan) { return plan.version.text + "." + QString::number(plan.version.build) + "-1"; }
+QString releaseTag(const Version &version) { return "v" + version.text + (version.build ? "." + QString::number(version.build) : ".0"); }
+QString versionLabel(const Version &version) { return "Synterra " + version.text + (version.build ? " Build " + QString::number(version.build) : QString()); }
+QString packageVersion(const Plan &plan) { return plan.version.build ? plan.version.text + "." + QString::number(plan.version.build) + "-1" : "1:" + plan.version.text + "-1"; }
+QString packageName(const Plan &plan) { auto version = packageVersion(plan); return "synterra-release-" + version.section(':', -1) + "-x86_64.pkg.tar.zst"; }
 Plan parsePlan(const QJsonObject &release, const QByteArray &bytes, const System &system) {
     require(release.value("draft").isBool() && !release.value("draft").toBool() && release.value("prerelease").isBool() && !release.value("prerelease").toBool(), "Only published full releases can be installed.");
     auto manifest = parseObject(bytes); Plan plan;
     plan.tag = release.value("tag_name").toString(); tagValid(plan.tag);
-    plan.version = Version::parse(manifest.value("version").toString(), manifest.value("build").toInt());
-    require(manifest.value("schema").toInt() == 1 && manifest.value("tag") == plan.tag && manifest.value("architecture") == "x86_64", "Unsupported update manifest.");
-    require(plan.tag == "v" + plan.version.text + "." + QString::number(plan.version.build), "Release tag and update version disagree.");
+    const int schema = manifest.value("schema").toInt();
+    const bool final = schema == 2;
+    require((schema == 1 && manifest.value("build").isDouble() && manifest.value("build").toDouble() == manifest.value("build").toInt() && manifest.value("build").toInt() > 0) ||
+            (final && !manifest.contains("build") && manifest.value("channel") == "stable"), "Unsupported update manifest.");
+    plan.version = Version::parse(manifest.value("version").toString(), final ? 0 : manifest.value("build").toInt());
+    require(manifest.value("tag") == plan.tag && manifest.value("architecture") == "x86_64", "Unsupported update manifest.");
+    require(QRegularExpression("^[0-9]{1,6}\\.[0-9]{1,6}$").match(plan.version.text).hasMatch() && plan.tag == releaseTag(plan.version), "Release tag and update version disagree.");
     auto minimum = Version::parse(manifest.value("minimum_version").toString(), 1);
     require(!(system.version < minimum), "This release requires a newer Synterra base. See its release notes for migration instructions.");
     auto package = manifest.value("package").toObject();
-    const auto name = "synterra-release-" + packageVersion(plan) + "-x86_64.pkg.tar.zst";
+    const auto name = packageName(plan);
     require(package.value("name") == name, "Unexpected update package name.");
     plan.package = asset(release, plan.tag, name);
     require(package.value("sha256") == plan.package.sha256 && package.value("size").toInteger() == plan.package.size, "The update manifest and release checksum disagree.");
@@ -86,7 +101,7 @@ static void transfer(const QUrl &url, qint64 size, QIODevice &output, std::atomi
     require(allowedUrl(url, fixture), "Refusing an untrusted update address.");
     require(!cancel, "Download cancelled.");
     QNetworkAccessManager manager; QNetworkRequest request(url);
-    request.setRawHeader("User-Agent", "Synterra-Updates/2.0.2040");
+    request.setRawHeader("User-Agent", "Synterra-Updates/2.0.0");
     request.setRawHeader("Accept", "application/vnd.github+json");
     request.setRawHeader("X-GitHub-Api-Version", "2022-11-28");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::UserVerifiedRedirectPolicy);

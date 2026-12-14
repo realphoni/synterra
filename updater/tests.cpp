@@ -45,7 +45,28 @@ private slots:
         QVERIFY(Updates::Version::parse("2.0",99999)<Updates::Version::parse("2.1",2100));
         QVERIFY(!(system.version<system.version));
         QVERIFY_EXCEPTION_THROWN(Updates::Version::parse("2.0;sh",2010),std::exception);
-        QVERIFY_EXCEPTION_THROWN(Updates::Version::parse("2.0",0),std::exception);
+        QVERIFY(system.version < Updates::Version::parse("2.0",0));
+        QVERIFY(!(Updates::Version::parse("2.0",0) < system.version));
+        QVERIFY(!(Updates::Version::parse("2.0",0) < Updates::Version::parse("2.0",0)));
+        QVERIFY(Updates::Version::parse("2.0",0) < Updates::Version::parse("2.1",1));
+        QCOMPARE(Updates::versionLabel(Updates::Version::parse("2.0",0)), QString("Synterra 2.0"));
+        QVERIFY_EXCEPTION_THROWN(Updates::Version::parse("2.0",-1),std::exception);
+    }
+    void finalRelease() {
+        auto m=manifest(); m["schema"]=2; m.remove("build"); m["channel"]="stable"; m["tag"]="v2.0.0";
+        auto p=m["package"].toObject(); p["name"]="synterra-release-2.0-1-x86_64.pkg.tar.zst"; m["package"]=p;
+        auto r=release(); r["tag_name"]="v2.0.0";
+        auto a=r["assets"].toArray().at(0).toObject(); a["name"]=p["name"];
+        a["browser_download_url"]="https://github.com/realphoni/synterra/releases/download/v2.0.0/"+p["name"].toString(); r["assets"]=QJsonArray{a};
+        auto plan=Updates::parsePlan(r,QJsonDocument(m).toJson(),system);
+        QVERIFY(system.version < plan.version); QCOMPARE(plan.version.build,0);
+        QCOMPARE(Updates::packageVersion(plan),QString("1:2.0-1"));
+        QCOMPARE(Updates::packageName(plan),p["name"].toString());
+        QCOMPARE(Updates::releaseTag(plan.version),QString("v2.0.0"));
+        m["build"]=2040; QVERIFY_EXCEPTION_THROWN(Updates::parsePlan(r,QJsonDocument(m).toJson(),system),std::exception); m.remove("build");
+        m["channel"]="development"; QVERIFY_EXCEPTION_THROWN(Updates::parsePlan(r,QJsonDocument(m).toJson(),system),std::exception); m["channel"]="stable";
+        m["schema"]=1; QVERIFY_EXCEPTION_THROWN(Updates::parsePlan(r,QJsonDocument(m).toJson(),system),std::exception); m["schema"]=2;
+        r["prerelease"]=true; QVERIFY_EXCEPTION_THROWN(Updates::parsePlan(r,QJsonDocument(m).toJson(),system),std::exception);
     }
     void trustedManifest() {
         auto plan=Updates::parsePlan(release(),QJsonDocument(manifest()).toJson(),system); QCOMPARE(plan.version.build,2011);
