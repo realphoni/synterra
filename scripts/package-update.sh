@@ -10,7 +10,10 @@ build=$(sed -n 's/^BUILD_ID=//p' "$payload/usr/share/synterra/os-release")
 package_version=$version
 epoch=1
 tag="v$version.0"
-if [[ -n $build ]]; then package_version="$version.$build"; epoch=0; tag="v$package_version"; fi
+if [[ -n $build ]]; then
+    package_version="$version.$build"; tag="v$package_version"
+    case $version in 0.*|1.*|2.0) epoch=0;; esac
+fi
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/payload" "$stage/home" "$destination"
@@ -30,7 +33,7 @@ pkgdesc='Synterra desktop and distribution release files'
 arch=('x86_64')
 url='https://github.com/realphoni/synterra'
 license=('MIT')
-depends=('qt6-base' 'qt6-webengine' 'qt6-declarative' 'qt6-wayland' 'libarchive' 'plasma-workspace' 'plasma-desktop' 'layer-shell-qt' 'kcmutils' 'kio' 'kservice' 'kglobalaccel' 'kwindowsystem' 'konsole' 'sudo' 'grub')
+depends=('qt6-base' 'qt6-webengine' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'qt6-declarative' 'qt6-wayland' 'libarchive' 'plasma-workspace' 'plasma-desktop' 'layer-shell-qt' 'kcmutils' 'kio' 'kservice' 'kglobalaccel' 'kwindowsystem' 'konsole' 'sudo' 'grub')
 options=('!strip' '!debug')
 package() { cp -a "\$startdir/payload/." "\$pkgdir/"; chown -R root:root "\$pkgdir"; }
 PKG

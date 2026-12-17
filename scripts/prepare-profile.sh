@@ -22,8 +22,12 @@ install -Dm755 "$repo/target/surf/synterra-surf" "$dest/airootfs/usr/local/bin/s
 cmake -S "$repo/desktop" -B "$repo/target/hub" -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$repo/target/hub" --parallel 2
 QT_QPA_PLATFORM=offscreen "$repo/target/hub/synterra-setup" --self-test
+ctest --test-dir "$repo/target/hub" --output-on-failure
 install -Dm755 "$repo/target/hub/synterra-hub" "$dest/airootfs/usr/local/bin/synterra-hub"
 install -Dm755 "$repo/target/hub/synterra-setup" "$dest/airootfs/usr/local/bin/synterra-setup"
+install -Dm755 "$repo/target/hub/synterra-intro" "$dest/airootfs/usr/local/bin/synterra-intro"
+install -Dm644 "$repo/assets/intro/amethyst-3015.mp4" "$dest/airootfs/usr/share/synterra/intro/amethyst-3015.mp4"
+install -Dm644 "$repo/assets/intro/LICENSE" "$dest/airootfs/usr/share/synterra/intro/LICENSE"
 install -Dm755 "$repo/target/hub/styles/libSynterraGlass.so" "$dest/airootfs/usr/lib/qt6/plugins/styles/libSynterraGlass.so"
 cmake -S "$repo/updater" -B "$repo/target/updater" -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$repo/target/updater" --parallel 2
@@ -66,6 +70,8 @@ rm -f "$payload/etc/skel/Desktop/synterra-install.desktop"
 for item in plasma aurorae color-schemes icons sddm; do
     cp -a "$repo/profile/airootfs/usr/share/$item" "$payload/usr/share/"
 done
+# Only installed systems show the intro in SDDM; live autologin remains unchanged.
+sed -i 's/^introEnabled=false$/introEnabled=true/' "$payload/usr/share/sddm/themes/SynterraGlass/theme.conf"
 install -Dm644 "$repo/profile/airootfs/usr/share/synterra/os-release" "$payload/usr/share/synterra/os-release"
 mkdir -p "$payload/usr/share/grub/themes"
 cp -R "$theme" "$payload/usr/share/grub/themes/"
@@ -74,6 +80,9 @@ install -Dm644 "$repo/profile/airootfs/usr/share/libalpm/hooks/90-synterra-brand
 install -Dm755 "$repo/target/surf/synterra-surf" "$payload/usr/local/bin/synterra-surf"
 install -Dm644 "$repo/profile/airootfs/usr/share/applications/synterra-surf.desktop" "$payload/usr/share/applications/synterra-surf.desktop"
 install -Dm755 "$repo/target/hub/synterra-hub" "$payload/usr/local/bin/synterra-hub"
+install -Dm755 "$repo/target/hub/synterra-intro" "$payload/usr/local/bin/synterra-intro"
+install -Dm644 "$repo/assets/intro/amethyst-3015.mp4" "$payload/usr/share/synterra/intro/amethyst-3015.mp4"
+install -Dm644 "$repo/assets/intro/LICENSE" "$payload/usr/share/synterra/intro/LICENSE"
 install -Dm755 "$repo/profile/airootfs/usr/local/bin/synterra-welcome" "$payload/usr/local/bin/synterra-welcome"
 install -Dm644 "$repo/profile/airootfs/usr/share/applications/synterra-hub.desktop" "$payload/usr/share/applications/synterra-hub.desktop"
 install -Dm755 "$repo/target/updater/synterra-updates" "$payload/usr/local/bin/synterra-updates"
@@ -112,7 +121,7 @@ iso_name="synterra"
 iso_label="SYNTERRA_$(date -u +%Y%m)"
 iso_publisher="Synterra"
 iso_application="Synterra Glass Live Desktop"
-iso_version="2.0"
+iso_version="4.0.3015"
 # Zstandard keeps live-image decompression fast and bounds build CPU usage.
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M' '-processors' '4')
@@ -129,6 +138,8 @@ file_permissions+=(
   ["/usr/local/bin/synterra-surf"]="0:0:755"
   ["/usr/local/bin/synterra-hub"]="0:0:755"
   ["/usr/local/bin/synterra-setup"]="0:0:755"
+  ["/usr/local/bin/synterra-intro"]="0:0:755"
+  ["/usr/share/synterra/install-overlay/usr/local/bin/synterra-intro"]="0:0:755"
   ["/usr/local/bin/synterra-updates"]="0:0:755"
   ["/usr/local/libexec/synterra-release-update"]="0:0:755"
   ["/usr/share/synterra/install-overlay/usr/local/bin/synterra-updates"]="0:0:755"

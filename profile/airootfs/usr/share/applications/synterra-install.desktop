@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Install Synterra
-Comment=Guided installation of Synterra 2.0 (Variscite)
+Comment=Guided installation of Synterra 4.0 Build 3015 (Amethyst)
 Exec=synterra-install
 Icon=synterra
 Categories=System;

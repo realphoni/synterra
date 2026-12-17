@@ -1,10 +1,11 @@
 NAME="Synterra"
-PRETTY_NAME="Synterra 2.0"
+PRETTY_NAME="Synterra 4.0 Build 3015"
 ID=synterra
 ID_LIKE=arch
-VERSION_ID=2.0
-VERSION="2.0 (Variscite)"
-VERSION_CODENAME=variscite
+VERSION_ID=4.0
+VERSION="4.0 Build 3015 (Amethyst)"
+BUILD_ID=3015
+VERSION_CODENAME=amethyst
 ANSI_COLOR="38;2;125;183;255"
 LOGO=synterra
 HOME_URL="https://github.com/realphoni/synterra"

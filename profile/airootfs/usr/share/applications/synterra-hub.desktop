@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Synterra Hub
-Comment=Set up and explore Synterra 2.0
+Comment=Set up and explore Synterra 4.0 Build 3015
 Exec=synterra-hub
 Icon=synterra
 Categories=Settings;System;

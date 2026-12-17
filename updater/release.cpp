@@ -73,7 +73,10 @@ Asset asset(const QJsonObject &release, const QString &tag, const QString &name)
 }
 QString releaseTag(const Version &version) { return "v" + version.text + (version.build ? "." + QString::number(version.build) : ".0"); }
 QString versionLabel(const Version &version) { return "Synterra " + version.text + (version.build ? " Build " + QString::number(version.build) : QString()); }
-QString packageVersion(const Plan &plan) { return plan.version.build ? plan.version.text + "." + QString::number(plan.version.build) + "-1" : "1:" + plan.version.text + "-1"; }
+QString packageVersion(const Plan &plan) {
+    const bool epoch = !plan.version.build || plan.version.numbers > std::array<int,3>{2,0,0};
+    return (epoch ? "1:" : "") + plan.version.text + (plan.version.build ? "." + QString::number(plan.version.build) : QString()) + "-1";
+}
 QString packageName(const Plan &plan) { auto version = packageVersion(plan); return "synterra-release-" + version.section(':', -1) + "-x86_64.pkg.tar.zst"; }
 Plan parsePlan(const QJsonObject &release, const QByteArray &bytes, const System &system) {
     require(release.value("draft").isBool() && !release.value("draft").toBool() && release.value("prerelease").isBool() && !release.value("prerelease").toBool(), "Only published full releases can be installed.");
@@ -101,7 +104,7 @@ static void transfer(const QUrl &url, qint64 size, QIODevice &output, std::atomi
     require(allowedUrl(url, fixture), "Refusing an untrusted update address.");
     require(!cancel, "Download cancelled.");
     QNetworkAccessManager manager; QNetworkRequest request(url);
-    request.setRawHeader("User-Agent", "Synterra-Updates/2.0.0");
+    request.setRawHeader("User-Agent", "Synterra-Updates/4.0.3015");
     request.setRawHeader("Accept", "application/vnd.github+json");
     request.setRawHeader("X-GitHub-Api-Version", "2022-11-28");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::UserVerifiedRedirectPolicy);

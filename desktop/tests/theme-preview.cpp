@@ -31,9 +31,9 @@ int main(int argc, char **argv) {
     const bool dark = GlassAppearance::dark();
     const double foreground = luminance(app.palette().color(QPalette::Text)), background = luminance(app.palette().color(QPalette::Base));
     if ((std::max(foreground, background) + .05) / (std::min(foreground, background) + .05) < 4.5) { std::cerr << "FAIL: text contrast.\n"; return 1; }
-    QWidget window; window.setWindowTitle(QString("Synterra 2.0 · %1 Glass").arg(dark ? "Dark" : "Light")); window.resize(760, 540);
+    QWidget window; window.setWindowTitle(QString("Synterra 4.0 Build 3015 · %1 Glass").arg(dark ? "Dark" : "Light")); window.resize(760, 540);
     auto layout = new QVBoxLayout(&window); layout->setContentsMargins(24, 24, 24, 24); layout->setSpacing(18);
-    auto title = new QLabel(QString("<h1>Synterra Glass %1</h1><p>Original application controls · Synterra 2.0</p>").arg(dark ? "Dark" : "Light")); layout->addWidget(title);
+    auto title = new QLabel(QString("<h1>Synterra Glass %1</h1><p>Original application controls · Synterra 4.0 Build 3015</p>").arg(dark ? "Dark" : "Light")); layout->addWidget(title);
     auto grid = new QGridLayout; layout->addLayout(grid);
     auto button = new QPushButton("Glass button"), disabled = new QPushButton("Disabled button"); disabled->setEnabled(false); grid->addWidget(button, 0, 0); grid->addWidget(disabled, 0, 1);
     auto check = new QCheckBox("Keyboard and pointer checkboxes"); grid->addWidget(check, 1, 0);

@@ -51,6 +51,9 @@ private slots:
         QVERIFY(Updates::Version::parse("2.0",0) < Updates::Version::parse("2.1",1));
         QCOMPARE(Updates::versionLabel(Updates::Version::parse("2.0",0)), QString("Synterra 2.0"));
         QVERIFY_EXCEPTION_THROWN(Updates::Version::parse("2.0",-1),std::exception);
+        Updates::Plan amethyst;amethyst.version=Updates::Version::parse("4.0",3015);
+        QCOMPARE(Updates::packageVersion(amethyst),QString("1:4.0.3015-1"));
+        QCOMPARE(Updates::packageName(amethyst),QString("synterra-release-4.0.3015-1-x86_64.pkg.tar.zst"));
     }
     void finalRelease() {
         auto m=manifest(); m["schema"]=2; m.remove("build"); m["channel"]="stable"; m["tag"]="v2.0.0";

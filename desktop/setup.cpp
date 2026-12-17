@@ -81,7 +81,7 @@ public:
         setWizardStyle(QWizard::ModernStyle);
         setOption(QWizard::NoBackButtonOnStartPage);
         setButtonText(QWizard::FinishButton,"Open installation terminal");
-        auto welcome=new QWizardPage; welcome->setTitle("Welcome to Synterra 2.0"); welcome->setSubTitle("Variscite · A place to make your own.");
+        auto welcome=new QWizardPage; welcome->setTitle("Welcome to Synterra 4.0 Build 3015"); welcome->setSubTitle("Amethyst · A place to make your own.");
         auto first=new QVBoxLayout(welcome);
         auto introduction=new QLabel("Synterra Setup guides you into installing the Synaqua desktop, Synterra Surf and Glass appearance. The disk and account steps use Archinstall, followed by Synterra’s desktop setup."); introduction->setWordWrap(true); first->addWidget(introduction);
         auto normal=new QRadioButton("Install Synterra on a disk"); normal->setChecked(true); first->addWidget(normal);
