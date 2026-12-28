@@ -1,7 +1,12 @@
 # Synterra
 
-**Synterra 4.0 Build 3015 (Amethyst)** is an Arch-based x86_64 distribution with
+**Synterra 4.0 Build 3550 (Amethyst)** is an Arch-based x86_64 distribution with
 Synaqua, Light and Dark Glass, Synterra Surf 1.3 and native Synterra Setup.
+
+Open Synterra Connect from the desktop, Surf's start page or Hub's Applications tab.
+Hub also has a System Monitor shortcut. In Synaqua, choose **Shut Down…** to
+open the shutdown confirmation. **Session…** keeps the other session actions
+available. Surf shows a clearer focus ring when navigating by keyboard.
 
 The approved one-minute introduction plays before the installed system's sign-in
 form, once per installation. It includes multilingual 3D greetings, original
@@ -9,25 +14,25 @@ string-led music and the purple glass 4. Escape, Space or Skip intro reveals
 sign-in. Playback failures also fall back to sign-in. Live autologin skips the
 intro. See [intro behavior and audio support](docs/FIRST-LOGIN-INTRO.md).
 
-## Download Build 3015
+## Download Build 3550
 
 Get both ISO parts and checksum files from the
-[Build 3015 release](https://github.com/realphoni/synterra/releases/tag/v4.0.3015).
+[Build 3550 release](https://github.com/realphoni/synterra/releases/tag/v4.0.3550).
 The parts must be joined before booting.
 
 ```bash
 sha256sum -c SHA256SUMS.parts
-cat synterra-4.0.3015-x86_64.iso.part00 synterra-4.0.3015-x86_64.iso.part01 > synterra-4.0.3015-x86_64.iso
+cat synterra-4.0.3550-x86_64.iso.part00 synterra-4.0.3550-x86_64.iso.part01 > synterra-4.0.3550-x86_64.iso
 sha256sum -c SHA256SUMS
 ```
 
 Windows Command Prompt:
 
 ```cmd
-copy /b synterra-4.0.3015-x86_64.iso.part00+synterra-4.0.3015-x86_64.iso.part01 synterra-4.0.3015-x86_64.iso
+copy /b synterra-4.0.3550-x86_64.iso.part00+synterra-4.0.3550-x86_64.iso.part01 synterra-4.0.3550-x86_64.iso
 ```
 
-ISO SHA-256: `663273250fe92bc08ebd028c1b0bb40cda380bb9deaf83163c4db6f76d7c4d02`.
+ISO SHA-256: `81fdbf958d91c2f217d98ab9c03610086dfae235e1d0ad90451475c141845bdf`.
 
 [Setup guide](docs/SETUP.md) · [Build validation and limits](docs/BUILD-STATUS.md) ·
 [Updates](docs/UPDATES.md). A complete disk-installation/first-boot hardware run
@@ -43,15 +48,9 @@ or [lossless FLAC](https://github.com/realphoni/synterra/releases/download/v4.0.
 The longer track is a separate release asset; the OS intro remains one minute.
 No Bytecry recordings or samples are included.
 
-This branch contains the Build 3015 source and approved intro asset. The release's
-attached source snapshot records the source at image-build time. Its existing tag
-and GitHub-generated source archives retain their original commit; this source
-synchronization does not rewrite the published tag. Earlier release validation is
-archived in [the 2.0 report](docs/BUILD-STATUS-2.0.md).
-
 ## Desktop
 
-- Variscite glass wallpaper by default; Graphite remains available in the wallpaper picker. Both original Prism 3840 Ã— 2160 source PNGs are retained. The new Variscite image is 1672 Ã— 941.
+- Variscite glass wallpaper by default; Graphite remains available in the wallpaper picker. Both original Prism 3840 × 2160 source PNGs are retained. The new Variscite image is 1672 × 941.
 - Synterra Glass light/dark Plasma styles: translucent glass, highlight edges and blur masks.
 - Matching Synterra Glass Aurorae window frames: smooth translucent side borders, pale title text, glossy buttons and a red close button.
 - Bottom taskbar with launcher, pinned applications, tray, clock and Show Desktop.

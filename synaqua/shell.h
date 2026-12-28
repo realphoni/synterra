@@ -44,7 +44,7 @@ public:
     Q_INVOKABLE bool pinned(const QString &id) const;
     Q_INVOKABLE void clearError();
     Q_INVOKABLE void openHome();
-    Q_INVOKABLE void openSessionDialog();
+    Q_INVOKABLE void openSessionDialog(bool shutdown);
     Q_INVOKABLE void lockScreen();
     Q_INVOKABLE void showDesktop();
     Q_INVOKABLE void setGlass(bool dark);

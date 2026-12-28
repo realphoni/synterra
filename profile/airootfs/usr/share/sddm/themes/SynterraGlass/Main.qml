@@ -38,7 +38,7 @@ Rectangle {
         ColumnLayout {
             id: column; anchors.centerIn: parent; width: parent.width - 64; spacing: 15
             Image { Layout.alignment: Qt.AlignHCenter; source: "file://" + config.logo; sourceSize.width: 72; sourceSize.height: 72 }
-            Label { text: "Synterra 4.0 Build 3015"; color: root.ink; font.pixelSize: 28; Layout.alignment: Qt.AlignHCenter }
+            Label { text: "Synterra 4.0 Build 3550"; color: root.ink; font.pixelSize: 28; Layout.alignment: Qt.AlignHCenter }
             Label { text: "Amethyst"; color: root.ink; opacity: .75; Layout.alignment: Qt.AlignHCenter }
             Label { text: qsTr("Username"); color: root.ink }
             TextField {

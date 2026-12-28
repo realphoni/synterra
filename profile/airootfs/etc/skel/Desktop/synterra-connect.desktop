@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Synterra Connect
+Comment=Open the Synterra community in Surf
+Icon=system-users
+Exec=synterra-surf https://phonitechnology.com/synterra/connect/
+Categories=Network;
+Terminal=false

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(synterra_hub VERSION 4.0.3015 LANGUAGES CXX)
+project(synterra_hub VERSION 4.0.3550 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets Test Quick Qml)
 find_package(Qt6 6.8 REQUIRED COMPONENTS MultimediaWidgets)

@@ -124,9 +124,9 @@ void Synaqua::openHome() {
     auto job = new KIO::OpenUrlJob(QUrl::fromLocalFile(QDir::homePath()), "inode/directory", this);
     connect(job, &KJob::result, this, [this](KJob *result) { if (result->error()) fail(result->errorText()); }); job->start();
 }
-void Synaqua::openSessionDialog() {
+void Synaqua::openSessionDialog(bool shutdown) {
     QDBusInterface prompt("org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt");
-    auto watcher = new QDBusPendingCallWatcher(prompt.asyncCall("promptAll"), this);
+    auto watcher = new QDBusPendingCallWatcher(prompt.asyncCall(shutdown ? "promptShutDown" : "promptAll"), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] { QDBusPendingReply<> reply = *watcher; if (reply.isError()) fail("Could not open session controls: " + reply.error().message()); watcher->deleteLater(); });
 }
 void Synaqua::lockScreen() {
